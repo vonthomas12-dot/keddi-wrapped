@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Keddi Foci — Éves Összefoglaló</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Syne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,700;0,800;1,700;1,800&family=Syne:wght@800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --kf-green: #1DB954;
+            --kf-lime: #D2E798;
+            --kf-pink: #FF2E93;
+            --kf-purple: #6C3CE9;
+            --kf-orange: #FF5E1A;
+            --kf-cyan: #00D2FF;
+            --kf-yellow: #FFE600;
+            --kf-black: #121212;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050507;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .font-bold-tight {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .font-display {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        /* 9:16 Mobil Sztori keret asztali és mobil nézethez */
+        .story-container {
+            width: 100vw;
+            height: 100dvh;
+            max-width: 440px;
+            max-height: 860px;
+            position: relative;
+            overflow: hidden;
+            background-color: #121212;
+            box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        @media (min-width: 640px) {
+            .story-container {
+                height: 92dvh;
+                aspect-ratio: 9 / 16;
+                border-radius: 32px;
+                border: 6px solid #1e1e22;
+            }
+        }
+
+        /* Finom grainy / raszteres textúra overlay */
+        .grain-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.085;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Végtelenül futó átlós marquee szövegcsík */
+        @keyframes marqueeLeft {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes marqueeRight {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0%); }
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeLeft 18s linear infinite;
+        }
+        .marquee-track-reverse {
+            display: flex;
+            width: max-content;
+            animation: marqueeRight 22s linear infinite;
+        }
+
+        /* Organikus háttér blob animációk */
+        @keyframes blobMorph {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: translate(0, 0) scale(1) rotate(0deg); }
+            33% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; transform: translate(20px, -25px) scale(1.08) rotate(12deg); }
+            66% { border-radius: 50% 50% 40% 60% / 40% 70% 50% 60%; transform: translate(-18px, 18px) scale(0.94) rotate(-8deg); }
+        }
+
+        .animate-blob {
+            animation: blobMorph 10s ease-in-out infinite;
+        }
+        .animate-blob-reverse {
+            animation: blobMorph 13s ease-in-out infinite reverse;
+        }
+
+        /* Lépcsőzetes beúszó animáció */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(26px) scale(0.96);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-item.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Nagy név-leleplező "beütés" animáció */
+        @keyframes springPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.45) rotate(-5deg) translateY(30px);
+                filter: blur(6px);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.06) rotate(1.5deg) translateY(-4px);
+                filter: blur(0);
+            }
+            85% {
+                transform: scale(0.98) rotate(-0.5deg) translateY(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg) translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        .reveal-hero {
+            opacity: 0;
+        }
+        .reveal-hero.active {
+            animation: springPop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Dobpergés rázkódás animáció */
+        @keyframes drumrollShake {
+            0%, 100% { transform: translateX(0) scale(1); }
+            20% { transform: translateX(-3px) rotate(-1deg) scale(1.02); }
+            40% { transform: translateX(3px) rotate(1deg) scale(1.03); }
+            60% { transform: translateX(-2px) rotate(-0.5deg) scale(1.02); }
+            80% { transform: translateX(2px) rotate(0.5deg) scale(1.03); }
+        }
+        .hype-pulse {
+            animation: drumrollShake 0.45s ease-in-out infinite;
+        }
+
+        /* Neo-brutalista kemény árnyék */
+        .brutal-shadow {
+            box-shadow: 6px 6px 0px #000000;
+        }
+        .brutal-shadow-sm {
+            box-shadow: 4px 4px 0px #000000;
+        }
+
+        /* Equalizer animáció */
+        @keyframes eqBounce {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 99px;
+            background-color: #1DB954;
+            transition: height 0.2s ease;
+        }
+        .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite 0.0s; }
+        .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.45s ease-in-out infinite 0.15s; }
+        .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.65s ease-in-out infinite 0.3s; }
+        .eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.5s ease-in-out infinite 0.1s; }
+        .eq-paused .eq-bar {
+            height: 4px !important;
+            animation: none !important;
+            opacity: 0.45;
+        }
+
+        /* Progress bar */
+        .progress-fill {
+            height: 100%;
+            background-color: #ffffff;
+            border-radius: 9999px;
+            width: 0%;
+        }
+
+        /* Drag-and-drop aktív állapot */
+        .drop-zone-active {
+            border-color: #1DB954 !important;
+            background-color: rgba(29, 185, 84, 0.2) !important;
+            transform: scale(1.02);
+        }
+
+        /* Görgetősáv elrejtése */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-[#050507]">
+
+    <!-- Rejtett HTML5 Audio elem a saját MP3/WAV/M4A zenéhez -->
+    <audio id="custom-audio" loop preload="auto"></audio>
+    <!-- Rejtett fájl input (kezdőképernyőről és sztori közben is hívható) -->
+    <input type="file" id="audio-file-input" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden" />
+
+    <!-- FŐ SZTORI KONTÉNER -->
+    <main id="story-app" class="story-container flex flex-col justify-between text-white select-none">
+
+        <!-- Finom Grain Textúra -->
+        <div class="grain-overlay"></div>
+
+        <!-- KEZDŐKÉPERNYŐ: NÉVVÁLASZTÓ + SAJÁT ZENE BETÖLTŐ -->
+        <div id="start-screen" class="absolute inset-0 z-40 flex flex-col justify-between p-5 sm:p-6 overflow-y-auto no-scrollbar transition-all duration-500 bg-[#121212]">
+            
+            <!-- Dinamikus Háttér -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <div class="absolute -top-20 -right-16 w-72 h-72 bg-[#1DB954] opacity-30 blur-3xl animate-blob"></div>
+                <div class="absolute top-1/2 -left-24 w-64 h-64 bg-[#FF2E93] opacity-25 blur-3xl animate-blob-reverse"></div>
+                <div class="absolute -bottom-16 right-4 w-64 h-64 bg-[#6C3CE9] opacity-30 blur-3xl animate-blob"></div>
+                <div class="absolute top-12 -left-10 -right-10 -rotate-6 opacity-10 overflow-hidden">
+                    <div class="marquee-track font-bold-tight text-3xl uppercase tracking-tighter text-white whitespace-nowrap">
+                        <span>KEDDI FOCI • ÉVZÁRÓ • 1082 GÓL • 39 MECCS • 27 JÁTÉKOS •&nbsp;</span>
+                        <span>KEDDI FOCI • ÉVZÁRÓ • 1082 GÓL • 39 MECCS • 27 JÁTÉKOS •&nbsp;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Felső Focis Fejléc -->
+            <div class="relative z-10 flex items-center justify-between pt-0.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-[#1DB954] flex items-center justify-center shadow-lg text-lg text-black font-black border-2 border-black">
+                        ⚽
+                    </div>
+                    <div class="leading-tight">
+                        <span class="font-bold-tight text-[11px] uppercase tracking-widest text-[#1DB954] block">Szezonzáró</span>
+                        <span class="font-bold-tight text-sm uppercase tracking-tight text-white">KEDDI FOCI — ÉVZÁRÓ</span>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-extrabold uppercase tracking-wider text-white/80">
+                    39 MECCS
+                </span>
+            </div>
+
+            <!-- Középső Tartalom -->
+            <div class="relative z-10 my-auto py-3 space-y-4">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE600] text-black text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider brutal-shadow-sm -rotate-1">
+                        <span>🔥 1082 Gól • 751 Gólpassz • Nulla Kegyelem</span>
+                    </div>
+                    <h1 class="font-display text-4xl sm:text-[42px] leading-[0.92] uppercase tracking-tight">
+                        KEDDI<br/>
+                        <span class="text-[#1DB954]">FOCI</span> ÉVZÁRÓ
+                    </h1>
+                    <p class="text-xs font-semibold text-white/75 leading-relaxed">
+                        Válaszd ki a neved a személyes statjaidhoz és a saját roastodhoz – töltsd be a mulatós himnuszt, és indulhat a show!
+                    </p>
+                </div>
+
+                <!-- Kereshető Játékos Választó -->
+                <div id="player-picker" class="relative z-30 space-y-1.5">
+                    <label for="player-search" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#D2E798]">
+                        1. Ki vagy te a 27 fős keretből?
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="text"
+                            id="player-search"
+                            autocomplete="off"
+                            placeholder="🔍 Keresd vagy válaszd ki a neved..."
+                            class="w-full bg-zinc-900/95 border-2 border-white/25 focus:border-[#1DB954] rounded-2xl px-4 py-3 pr-16 text-sm font-bold text-white placeholder-white/40 outline-none transition shadow-xl"
+                        />
+                        <button id="clear-player-btn" type="button" title="Kijelölés törlése" class="hidden absolute right-10 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center justify-center text-white cursor-pointer">
+                            ✕
+                        </button>
+                        <button id="toggle-dropdown-btn" type="button" title="Játékoslista megnyitása" aria-label="Játékoslista megnyitása" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center text-white/80 transition cursor-pointer">
+                            ▾
+                        </button>
+
+                        <!-- Legördülő lista (abszolút pozicionálva, hogy ne ugráljon a felület) -->
+                        <div id="player-dropdown" role="listbox" class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 max-h-52 overflow-y-auto bg-zinc-950/95 backdrop-blur-xl border-2 border-white/25 rounded-2xl shadow-2xl divide-y divide-white/10">
+                            <!-- JS tölti fel -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kiválasztott játékos előnézet -->
+                <div id="selected-player-preview" class="hidden bg-[#1DB954] text-black rounded-2xl p-3 flex items-center justify-between brutal-shadow-sm">
+                    <div>
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">Kiválasztott játékos</div>
+                        <div id="preview-name" class="font-bold-tight text-base leading-tight"></div>
+                        <div id="preview-meta" class="text-[11px] font-bold opacity-85 mt-0.5"></div>
+                    </div>
+                    <div id="preview-rank" class="w-10 h-10 rounded-xl bg-black text-[#1DB954] font-black text-sm flex items-center justify-center">
+                        #1
+                    </div>
+                </div>
+
+                <!-- SAJÁT ZENE BETÖLTŐ DOBOZ (KATTINTÁS + DRAG & DROP) -->
+                <div class="space-y-1.5">
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#FFE600]">
+                        2. Háttérzene (Saját mulatós MP3 / WAV / M4A)
+                    </span>
+                    <div id="audio-drop-zone" class="relative bg-zinc-900/90 hover:bg-zinc-800/90 border-2 border-dashed border-white/30 hover:border-[#FFE600] rounded-2xl p-3 transition-all cursor-pointer">
+                        <!-- Nincs fájl betöltve nézet -->
+                        <div id="audio-empty-state" class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-[#FFE600] text-black flex items-center justify-center text-lg shrink-0 brutal-shadow-sm">
+                                    🎺
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-white truncate">🎵 Saját zene betöltése (MP3 / WAV)</div>
+                                    <div class="text-[10px] font-semibold text-white/55 truncate">Kattints vagy húzd ide a mulatós dalt!</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-extrabold uppercase text-[#FFE600] shrink-0">Tallózás</span>
+                        </div>
+
+                        <!-- Betöltött fájl nézet -->
+                        <div id="audio-loaded-state" class="hidden flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-[#1DB954] text-black flex items-center justify-center text-base font-black shrink-0">
+                                    ✓
+                                </div>
+                                <div class="min-w-0">
+                                    <div id="audio-loaded-name" class="text-xs font-extrabold text-[#1DB954] truncate">Betöltve: keddi_foci.mp3 ✓</div>
+                                    <div class="text-[10px] font-semibold text-white/65">Kattints a cseréhez, vagy indítsd a sztorit!</div>
+                                </div>
+                            </div>
+                            <button id="btn-remove-audio" type="button" title="Zene eltávolítása" class="w-7 h-7 rounded-full bg-white/10 hover:bg-red-500/80 text-white text-xs font-bold flex items-center justify-center shrink-0 transition cursor-pointer">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indító gombok -->
+                <div class="space-y-2 pt-0.5">
+                    <button id="btn-start-personal" disabled class="w-full bg-[#1DB954] disabled:bg-zinc-800 disabled:text-white/30 hover:bg-[#1ed760] active:scale-[0.98] text-black font-extrabold text-sm py-3.5 px-5 rounded-full shadow-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+                        <span>▶</span> <span id="btn-start-personal-text">Saját összefoglaló indítása</span>
+                    </button>
+
+                    <button id="btn-start-team" class="w-full bg-white/10 hover:bg-white/20 active:scale-[0.98] text-white font-extrabold text-xs py-3 px-5 rounded-full border border-white/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🏆</span> Csak a közös liga-összefoglaló
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alsó Info -->
+            <div class="relative z-10 flex items-center justify-center gap-1.5 text-[10px] font-bold text-white/50">
+                <span>♫</span>
+                <span id="start-music-hint">Ha nem töltesz fel fájlt, a beépített háttérzene indul el</span>
+            </div>
+        </div>
+
+        <!-- DINAMIKUS HÁTTÉR RÉTEG -->
+        <div id="slide-bg" class="absolute inset-0 transition-colors duration-700 ease-out z-0 overflow-hidden">
+            <!-- JS tölti fel -->
+        </div>
+
+        <!-- FELSŐ VEZÉRLŐSÁV (Progress barok + Focis Fejléc + Zene/Pause/Feltöltés gombok) -->
+        <header id="story-header" class="hidden relative z-30 pt-3 px-3.5 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
+            <!-- Vékony fehér progress barok -->
+            <div id="progress-container" class="flex gap-1 w-full mb-3"></div>
+
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="btn-back-home" title="Vissza a kezdőképernyőre" class="w-7 h-7 rounded-full bg-[#1DB954] hover:scale-105 flex items-center justify-center text-black text-sm font-black shadow-md transition shrink-0 cursor-pointer">
+                        ⚽
+                    </button>
+                    <div class="leading-tight min-w-0">
+                        <span class="font-bold-tight text-[11px] uppercase tracking-wider text-white block drop-shadow truncate">KEDDI FOCI — ÉVZÁRÓ</span>
+                        <span id="header-player-badge" class="text-[10px] font-extrabold text-[#FFE600] hidden drop-shadow truncate block"></span>
+                    </div>
+                </div>
+
+                <!-- Vezérlőgombok: Zene csere, Equalizer némítás, Szünet -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-header-upload" title="Saját zene feltöltése / cseréje" class="w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/20 flex items-center justify-center text-xs transition active:scale-95 cursor-pointer">
+                        🎵
+                    </button>
+
+                    <button id="btn-music" title="Zene némítása / visszakapcsolása" class="h-8 px-2.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/20 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                        <div id="header-eq" class="flex items-end gap-[2px] h-3.5 eq-playing">
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                        </div>
+                        <span id="music-label" class="text-[10px] font-extrabold uppercase tracking-wider text-white">Zene</span>
+                    </button>
+
+                    <button id="btn-pause" title="Szünet / Folytatás (Szóköz)" class="w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/20 flex items-center justify-center transition active:scale-95 cursor-pointer">
+                        <span id="pause-icon" class="text-[11px] font-bold">❚❚</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- AKTÍV DIA TARTALMA (bal 1/3 vissza, jobb 2/3 előre – a gombok kattinthatóak maradnak) -->
+        <section id="slide-content" class="hidden relative z-20 flex-1 flex flex-col justify-center px-5 py-2 overflow-y-auto no-scrollbar cursor-pointer">
+            <!-- JS rendereli -->
+        </section>
+
+        <!-- ALSÓ ZENE SÁV -->
+        <footer id="story-footer" class="hidden relative z-30 px-4 pb-3.5 pt-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div id="footer-eq" class="flex items-end gap-[2px] h-3 shrink-0 eq-playing">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+                <span id="footer-track-title" class="text-[11px] font-bold text-white/95 truncate">♫ Keddi Foci Anthem (Szintetizált Mix)</span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="slide-counter" class="text-[10px] font-extrabold text-white/75 bg-black/45 px-2 py-0.5 rounded-full">1 / 9</span>
+                <button id="btn-footer-player" class="text-[10px] font-extrabold uppercase tracking-wider bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-full border border-white/20 transition cursor-pointer">
+                    👤 Név
+                </button>
+            </div>
+        </footer>
+
+        <!-- Egyedi Toast értesítő -->
+        <div id="toast-msg" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#1DB954] text-black font-extrabold text-xs px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+            Üzenet
+        </div>
+    </main>
+
+    <script>
+        /**
+         * PONTOS 27 FŐS ADATBÁZIS ÉS LIGA ÖSSZESÍTŐ
+         */
+        const TEAM_TOTALS = {
+            matches: 39,
+            avgAttendance: 29,
+            goals: 1082,
+            assists: 751,
+            canadianPoints: 1833
+        };
+
+        const PLAYERS_DB = [
+            { rank: 1, name: "Dauner Kristóf", matches: 25, wins: 17, losses: 8, winPct: 68, goals: 104, assists: 68, points: 172 },
+            { rank: 2, name: "Zorkóczy Tomi", matches: 33, wins: 17, losses: 16, winPct: 52, goals: 142, assists: 108, points: 250 },
+            { rank: 3, name: "Kiácz Misi", matches: 19, wins: 13, losses: 6, winPct: 68, goals: 81, assists: 75, points: 156 },
+            { rank: 4, name: "Nobilis Dani", matches: 28, wins: 12, losses: 16, winPct: 43, goals: 50, assists: 38, points: 88 },
+            { rank: 5, name: "Balogh Andris", matches: 24, wins: 12, losses: 12, winPct: 50, goals: 61, assists: 50, points: 111 },
+            { rank: 6, name: "Zorkóczy Pepe", matches: 28, wins: 11, losses: 17, winPct: 39, goals: 182, assists: 43, points: 225 },
+            { rank: 7, name: "Péter Ati", matches: 27, wins: 11, losses: 16, winPct: 41, goals: 105, assists: 110, points: 215 },
+            { rank: 8, name: "Fenyő Kristóf", matches: 17, wins: 9, losses: 8, winPct: 53, goals: 49, assists: 33, points: 82 },
+            { rank: 9, name: "Bajor Beni", matches: 11, wins: 7, losses: 4, winPct: 64, goals: 50, assists: 27, points: 77 },
+            { rank: 10, name: "Atex", matches: 13, wins: 7, losses: 6, winPct: 54, goals: 35, assists: 22, points: 57 },
+            { rank: 11, name: "Walton Dávid", matches: 17, wins: 6, losses: 11, winPct: 35, goals: 78, assists: 44, points: 122 },
+            { rank: 12, name: "Zorkóczy Szili", matches: 7, wins: 4, losses: 3, winPct: 57, goals: 13, assists: 12, points: 25 },
+            { rank: 13, name: "Walton Misi", matches: 11, wins: 4, losses: 7, winPct: 36, goals: 44, assists: 22, points: 66 },
+            { rank: 14, name: "Dankházi Miklós", matches: 6, wins: 3, losses: 3, winPct: 50, goals: 9, assists: 13, points: 22 },
+            { rank: 15, name: "Márton András", matches: 4, wins: 3, losses: 1, winPct: 75, goals: 19, assists: 16, points: 35 },
+            { rank: 16, name: "Vatamány Atanáz", matches: 5, wins: 3, losses: 2, winPct: 60, goals: 11, assists: 7, points: 18 },
+            { rank: 17, name: "Zsolt", matches: 7, wins: 3, losses: 4, winPct: 43, goals: 15, assists: 22, points: 37 },
+            { rank: 18, name: "Katona Dani", matches: 8, wins: 1, losses: 7, winPct: 13, goals: 21, assists: 21, points: 42 },
+            { rank: 19, name: "Jakab", matches: 1, wins: 1, losses: 0, winPct: 100, goals: 4, assists: 5, points: 9 },
+            { rank: 20, name: "Tutus", matches: 2, wins: 1, losses: 1, winPct: 50, goals: 3, assists: 3, points: 6 },
+            { rank: 21, name: "Sallai Bálint", matches: 1, wins: 1, losses: 0, winPct: 100, goals: 0, assists: 0, points: 0 },
+            { rank: 22, name: "Nawshad", matches: 1, wins: 1, losses: 0, winPct: 100, goals: 1, assists: 0, points: 1 },
+            { rank: 23, name: "Juhász Vince", matches: 1, wins: 1, losses: 0, winPct: 100, goals: 1, assists: 2, points: 3 },
+            { rank: 24, name: "Zorkóczy Miki", matches: 2, wins: 1, losses: 1, winPct: 50, goals: 0, assists: 3, points: 3 },
+            { rank: 25, name: "Stipkovits Ákos", matches: 2, wins: 1, losses: 1, winPct: 50, goals: 2, assists: 7, points: 9 },
+            { rank: 26, name: "Pálovics Bálint", matches: 1, wins: 1, losses: 0, winPct: 100, goals: 2, assists: 0, points: 2 },
+            { rank: 27, name: "Pintér Zsolt", matches: 1, wins: 1, losses: 0, winPct: 100, goals: 0, assists: 0, points: 0 }
+        ];
+
+        /**
+         * 1. TARTALÉK (FALLBACK) WEB AUDIO API NU-DISCO HÁTTÉRZENE (118 BPM)
+         * Akkor szól, ha a felhasználó nem töltött fel saját MP3/WAV fájlt.
+         */
+        class SynthMusicEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.isPlaying = false;
+                this.isMuted = false;
+                this.bpm = 118;
+                this.step = 0;
+                this.timerId = null;
+                this.nextNoteTime = 0;
+                this.noiseBuffer = null;
+
+                this.chords = [
+                    [329.63, 392.00, 493.88, 587.33],
+                    [261.63, 329.63, 392.00, 493.88],
+                    [220.00, 261.63, 329.63, 392.00],
+                    [246.94, 293.66, 369.99, 440.00]
+                ];
+                this.bassRoots = [82.41, 65.41, 55.00, 61.74];
+                this.arpNotes = [
+                    659.25, 783.99, 987.77, 783.99,
+                    523.25, 659.25, 783.99, 659.25,
+                    440.00, 523.25, 659.25, 523.25,
+                    493.88, 587.33, 739.99, 587.33
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = 0.24;
+                    this.masterGain.connect(this.ctx.destination);
+
+                    const bufferSize = this.ctx.sampleRate * 0.5;
+                    this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = this.noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            start() {
+                this.init();
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+                this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : 0.24, this.ctx.currentTime, 0.15);
+                this.step = 0;
+                this.nextNoteTime = this.ctx.currentTime + 0.05;
+                this.scheduler();
+            }
+
+            stop() {
+                this.isPlaying = false;
+                if (this.timerId) {
+                    clearTimeout(this.timerId);
+                    this.timerId = null;
+                }
+            }
+
+            pause() {
+                if (this.ctx && this.ctx.state === 'running') {
+                    this.ctx.suspend();
+                }
+            }
+
+            resume() {
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setMuted(muted) {
+                this.isMuted = muted;
+                if (this.ctx && this.masterGain) {
+                    this.masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.24, this.ctx.currentTime, 0.12);
+                }
+            }
+
+            scheduler() {
+                if (!this.isPlaying) return;
+                const secondsPer16th = (60.0 / this.bpm) / 4.0;
+                while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+                    this.scheduleStep(this.step, this.nextNoteTime);
+                    this.nextNoteTime += secondsPer16th;
+                    this.step = (this.step + 1) % 64;
+                }
+                this.timerId = setTimeout(() => this.scheduler(), 30);
+            }
+
+            scheduleStep(step, time) {
+                const stepInBar = step % 16;
+                const bar = Math.floor(step / 16);
+
+                if (stepInBar % 4 === 0) this.playKick(time);
+                if (stepInBar === 4 || stepInBar === 12) this.playClap(time);
+                if (stepInBar % 2 === 0) this.playHiHat(time, stepInBar % 4 === 2 ? 0.09 : 0.035);
+
+                const bassPattern = [1, 0, 2, 0, 0, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0];
+                const bType = bassPattern[stepInBar];
+                if (bType > 0) this.playBass(time, this.bassRoots[bar] * (bType === 2 ? 2 : 1), 0.18);
+
+                if (stepInBar % 4 === 2) this.playChord(time, this.chords[bar], 0.24);
+                if (stepInBar % 2 === 0) {
+                    const arpIdx = (bar * 4) + ((stepInBar / 2) % 4);
+                    this.playArp(time, this.arpNotes[arpIdx], 0.14);
+                }
+            }
+
+            playKick(time) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(145, time);
+                osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+                gain.gain.setValueAtTime(0.65, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(time);
+                osc.stop(time + 0.19);
+            }
+
+            playClap(time) {
+                const src = this.ctx.createBufferSource();
+                src.buffer = this.noiseBuffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1400;
+                filter.Q.value = 1.2;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.22, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+                src.start(time);
+                src.stop(time + 0.14);
+            }
+
+            playHiHat(time, vol) {
+                const src = this.ctx.createBufferSource();
+                src.buffer = this.noiseBuffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.value = 7500;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(vol, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+                src.start(time);
+                src.stop(time + 0.06);
+            }
+
+            playBass(time, freq, dur) {
+                const osc = this.ctx.createOscillator();
+                const filter = this.ctx.createBiquadFilter();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, time);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(620, time);
+                filter.frequency.exponentialRampToValueAtTime(180, time + dur);
+                gain.gain.setValueAtTime(0.26, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(time);
+                osc.stop(time + dur + 0.02);
+            }
+
+            playChord(time, freqs, dur) {
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1600;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.001, time);
+                gain.gain.linearRampToValueAtTime(0.065, time + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+
+                freqs.forEach(f => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, time);
+                    osc.connect(filter);
+                    osc.start(time);
+                    osc.stop(time + dur + 0.02);
+                });
+            }
+
+            playArp(time, freq, dur) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, time);
+                gain.gain.setValueAtTime(0.055, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(time);
+                osc.stop(time + dur + 0.02);
+            }
+        }
+
+        /**
+         * 2. EGYESÍTETT AUDIO VEZÉRLŐ (SAJÁT MP3/WAV + HELYI FÁJL + SYNTH FALLBACK)
+         */
+        class UnifiedAudioManager {
+            constructor() {
+                this.audioEl = document.getElementById('custom-audio');
+                this.synth = new SynthMusicEngine();
+                this.mode = 'synth'; // 'custom' | 'local' | 'synth'
+                this.customObjectUrl = null;
+                this.trackTitle = 'Keddi Foci Anthem (Szintetizált Mix)';
+                this.isMuted = false;
+                this.isActive = false;
+                this.fadeInterval = null;
+
+                // Automatikus helyi fájl ellenőrzése (Keddi foci.mp3 / keddi_foci_zene.mp3 ugyanabban a mappában)
+                this.checkLocalDefaultAudio();
+            }
+
+            probeAudioFile(fileName) {
+                return new Promise((resolve) => {
+                    const probe = new Audio();
+                    probe.preload = 'metadata';
+                    let settled = false;
+                    const finish = (ok) => {
+                        if (settled) return;
+                        settled = true;
+                        probe.removeAttribute('src');
+                        probe.load();
+                        resolve(ok);
+                    };
+                    probe.addEventListener('loadedmetadata', () => finish(true), { once: true });
+                    probe.addEventListener('canplay', () => finish(true), { once: true });
+                    probe.addEventListener('error', () => finish(false), { once: true });
+                    setTimeout(() => finish(false), 3000);
+                    probe.src = encodeURI(fileName);
+                    probe.load();
+                });
+            }
+
+            async checkLocalDefaultAudio() {
+                const candidates = ['Keddi foci.mp3', 'keddi_foci_zene.mp3'];
+                for (const fileName of candidates) {
+                    if (this.mode === 'custom') return;
+                    const exists = await this.probeAudioFile(fileName);
+                    if (exists && this.mode !== 'custom') {
+                        this.audioEl.src = encodeURI(fileName);
+                        this.audioEl.load();
+                        this.mode = 'local';
+                        const cleanName = fileName.replace(/\.[^/.]+$/, "");
+                        this.trackTitle = `${cleanName} 🎺`;
+                        updateAudioStartUI(fileName);
+                        document.getElementById('footer-track-title').textContent = `♫ ${this.trackTitle}`;
+                        return;
+                    }
+                }
+            }
+
+            loadCustomFile(file) {
+                if (!file) return;
+                if (this.customObjectUrl) {
+                    URL.revokeObjectURL(this.customObjectUrl);
+                }
+                this.customObjectUrl = URL.createObjectURL(file);
+                this.audioEl.src = this.customObjectUrl;
+                this.audioEl.load();
+                this.mode = 'custom';
+
+                // Szép dalcím a fájlnévből
+                const cleanName = file.name.replace(/\.[^/.]+$/, "");
+                this.trackTitle = `${cleanName} 🎺`;
+
+                updateAudioStartUI(file.name);
+                document.getElementById('footer-track-title').textContent = `♫ ${this.trackTitle}`;
+
+                // Ha épp fut a sztori, azonnal váltsunk át a feltöltött zenére
+                if (this.isActive) {
+                    this.synth.stop();
+                    if (!isPaused) {
+                        this.playCustomWithFadeIn();
+                    }
+                    showToast(`🎺 Zene betöltve: ${cleanName}`);
+                } else {
+                    showToast(`✓ Zene készen áll: ${file.name}`);
+                }
+            }
+
+            removeCustomFile() {
+                if (this.customObjectUrl) {
+                    URL.revokeObjectURL(this.customObjectUrl);
+                    this.customObjectUrl = null;
+                }
+                this.audioEl.pause();
+                this.audioEl.removeAttribute('src');
+                this.audioEl.load();
+                this.mode = 'synth';
+                this.trackTitle = 'Keddi Foci Anthem (Szintetizált Mix)';
+                resetAudioStartUI();
+                document.getElementById('footer-track-title').textContent = `♫ ${this.trackTitle}`;
+
+                if (this.isActive && !isPaused) {
+                    this.synth.start();
+                }
+            }
+
+            playCustomWithFadeIn() {
+                if (this.fadeInterval) clearInterval(this.fadeInterval);
+                this.audioEl.muted = this.isMuted;
+                this.audioEl.volume = 0.02;
+                const playPromise = this.audioEl.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        let vol = 0.02;
+                        this.fadeInterval = setInterval(() => {
+                            vol = Math.min(0.85, vol + 0.06);
+                            this.audioEl.volume = vol;
+                            if (vol >= 0.85) clearInterval(this.fadeInterval);
+                        }, 60);
+                    }).catch(() => {
+                        // Ha a böngésző blokkolná, visszavált synth-re
+                        this.synth.start();
+                    });
+                }
+            }
+
+            startStoryAudio() {
+                this.isActive = true;
+                document.getElementById('footer-track-title').textContent = `♫ ${this.trackTitle}`;
+
+                if (this.mode === 'custom' || this.mode === 'local') {
+                    this.synth.stop();
+                    this.audioEl.currentTime = 0;
+                    this.playCustomWithFadeIn();
+                } else {
+                    this.synth.setMuted(this.isMuted);
+                    this.synth.start();
+                }
+                updateMusicUI(!this.isMuted);
+            }
+
+            pauseAudio() {
+                if (!this.isActive) return;
+                if (this.mode === 'custom' || this.mode === 'local') {
+                    this.audioEl.pause();
+                } else {
+                    this.synth.pause();
+                }
+                updateMusicUI(false, true);
+            }
+
+            resumeAudio() {
+                if (!this.isActive) return;
+                if (this.mode === 'custom' || this.mode === 'local') {
+                    this.audioEl.muted = this.isMuted;
+                    this.audioEl.play().catch(() => {});
+                } else {
+                    this.synth.resume();
+                }
+                updateMusicUI(!this.isMuted);
+            }
+
+            stopAll() {
+                this.isActive = false;
+                if (this.fadeInterval) clearInterval(this.fadeInterval);
+                this.audioEl.pause();
+                this.synth.stop();
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                if (this.mode === 'custom' || this.mode === 'local') {
+                    this.audioEl.muted = this.isMuted;
+                } else {
+                    this.synth.setMuted(this.isMuted);
+                }
+                updateMusicUI(!this.isMuted);
+                return !this.isMuted;
+            }
+        }
+
+        const audioManager = new UnifiedAudioManager();
+
+        /**
+         * SZEMÉLYRE SZABOTT CSÍPŐS ROAST ÉS FOCI SZEMÉLYISÉGTÍPUS (MIND A 27 JÁTÉKOSRA)
+         */
+        function getPlayerProfile(p) {
+            const attendancePct = Math.round((p.matches / TEAM_TOTALS.matches) * 100);
+            const goalsPerMatch = (p.goals / p.matches).toFixed(1);
+            const assistsPerMatch = (p.assists / p.matches).toFixed(1);
+            const pointsPerMatch = (p.points / p.matches).toFixed(1);
+
+            let attendanceRoast = "";
+            if (p.matches >= 30) {
+                attendanceRoast = `${p.matches} meccs a 39-ből (${attendancePct}%). Tényleg nincs semmilyen más programod kedd esténként? A pálya gondnoka már családtagként kezel.`;
+            } else if (p.matches >= 20) {
+                attendanceRoast = `${p.matches} alkalom (${attendancePct}%). Bőven a 29%-os átlag felett – te legalább nem írod be kedd délután 4-kor, hogy "fáj a derekam".`;
+            } else if (p.matches >= 10) {
+                attendanceRoast = `${p.matches} meccs (${attendancePct}%). Akkor jössz, amikor pont nincs jobb dolgod, de legalább néha látunk élőben.`;
+            } else if (p.matches >= 4) {
+                attendanceRoast = `Csak ${p.matches} meccs (${attendancePct}%). Többet voltál a csoportchatben, mint a műfüvön.`;
+            } else {
+                attendanceRoast = `${p.matches} meccs az egész évben (${attendancePct}%). Igazi keddi turista: beugrottál egy sörért, aztán köddé váltál.`;
+            }
+
+            let personaTitle = "";
+            let personaEmoji = "";
+            let personaBadge = "";
+            let personaRoast = "";
+            let confettiType = "standard";
+
+            if (p.name === "Katona Dani") {
+                personaTitle = "A LEGNAGYOBB KUTYAÜTŐ";
+                personaEmoji = "🐶💀";
+                personaBadge = "13% győzelem • 1 GY / 7 V";
+                personaRoast = "Ha veled kerül valaki egy csapatba, már bemelegítésnél keresheti a kifogásokat. 8 meccsből 1 győzelem – de a mi emberünk vagy!";
+                confettiType = "pink";
+            } else if (p.name === "Zorkóczy Pepe") {
+                personaTitle = "PASSZ-ALLERGIÁS GÓLGÉP";
+                personaEmoji = "⚽🚫";
+                personaBadge = "182 gól • csak 43 gólpassz";
+                personaRoast = "Nálad a csapattárs csak díszlet! Ha megkapod a labdát, a többiek nyugodtan leülhetnek sörözni. A 39%-os győzelmi arány bizonyítja: egyedül is lehet 6 gólt lőni, aztán kikapni.";
+                confettiType = "fire";
+            } else if (p.name === "Péter Ati") {
+                personaTitle = "A PÁLYA ÖNZETLEN PINCÉRE";
+                personaEmoji = "🎯🍽️";
+                personaBadge = "110 gólpassz • 41% győzelem";
+                personaRoast = "Még az üres kapu elől is inkább lepasszolod! Valószínűleg a boltban is mindenkit magad elé engedsz a kasszánál.";
+                confettiType = "cyan";
+            } else if (p.name === "Zorkóczy Tomi") {
+                personaTitle = "A CSAPAT IGÁSLOVA & MVP";
+                personaEmoji = "👑🏠";
+                personaBadge = "250 kanadai pont • 33 meccs";
+                personaRoast = "39-ből 33 meccs, 250 kanadai pont – gyakorlatilag ott alszol a pályán. De 16-szor így is kikaptál, szóval legalább mindig kéznél vagy, ha valakit hibáztatni kell!";
+                confettiType = "gold";
+            } else if (p.name === "Dauner Kristóf" || p.name === "Kiácz Misi") {
+                personaTitle = "A NYERŐGÉP";
+                personaEmoji = "🏆⚡";
+                personaBadge = `68% győzelem • Ranglista #${p.rank}`;
+                personaRoast = "68%-os győzelmi arány! Ha veled vagyunk egy csapatban, nyerünk. A többiek már fontolgatják a VAR-t és a doppingtesztet.";
+                confettiType = "green";
+            } else if (p.matches === 1 && p.points === 0) {
+                personaTitle = "A POTYAUTAS BAJNOK";
+                personaEmoji = "👻🏆";
+                personaBadge = "1 meccs • 0 pont • 100% győzelem";
+                personaRoast = "Bejöttél, nem csináltál semmit, nyertél, leléptél! Bebizonyítottad, hogy hozzá sem kell érni a labdához ahhoz, hogy veretlen legendaként vonulj vissza.";
+                confettiType = "gold";
+            } else if (p.matches <= 2 && p.winPct === 100) {
+                personaTitle = "A KEDDI TURISTA";
+                personaEmoji = "🧳🍺";
+                personaBadge = `${p.matches} meccs • 100% győzelem`;
+                personaRoast = `Beugrottál, nyertél egyet (${p.points} pontot is összehoztál), aztán gyorsan visszavonultál, mielőtt kiderült volna, hogy csak szerencséd volt.`;
+                confettiType = "gold";
+            } else if (p.goals === 0) {
+                personaTitle = "A LÁTHATATLAN EMBER";
+                personaEmoji = "🫥🧤";
+                personaBadge = `0 gól • ${p.assists} gólpassz`;
+                personaRoast = "A kapuval idén szigorúan távolságtartó voltál: 0 gól! Legalább pár gólpasszal próbáltad leplezni, hogy nem csak a pályaszéli díszlet része vagy.";
+                confettiType = "pink";
+            } else if (p.winPct <= 40 && p.matches >= 10) {
+                personaTitle = "A VERESÉGMÁGNES";
+                personaEmoji = "🧲📉";
+                personaBadge = `${p.winPct}% győzelem • ${p.losses} vereség`;
+                personaRoast = `Hiába termeltél ${p.points} pontot, valahogy mindig a vesztes oldalon kötsz ki (${p.losses} zakó). Ideje lenne átgondolni a meccs előtti babonáidat!`;
+                confettiType = "pink";
+            } else if (p.goals > p.assists * 1.5 && p.goals >= 15) {
+                personaTitle = "AZ ÖNZŐ ZSENI";
+                personaEmoji = "🔥🎯";
+                personaBadge = `${p.goals} gól vs ${p.assists} gólpassz`;
+                personaRoast = `Meccsenként ${goalsPerMatch} gól! Ha meglátod a kaput, megszűnik a külvilág és a csapattársaid is. De legalább néha bemegy!`;
+                confettiType = "fire";
+            } else if (p.assists > p.goals * 1.2) {
+                personaTitle = "A TÚL UDVARIAS KARMESTER";
+                personaEmoji = "🤝🎩";
+                personaBadge = `${p.assists} gólpassz vs ${p.goals} gól`;
+                personaRoast = "Te vagy az, aki inkább passzol, mint hogy vállalja a felelősséget egy kapura lövésért. De legalább a többiek imádnak veled játszani!";
+                confettiType = "cyan";
+            } else if (p.winPct >= 57) {
+                personaTitle = "A CSENDES GYILKOS";
+                personaEmoji = "⚡😎";
+                personaBadge = `${p.winPct}% győzelem • ${pointsPerMatch} pont/meccs`;
+                personaRoast = "Nem te viszed el a show-t a statisztikákban, mégis gyanúsan sokszor nyersz. Valamit nagyon jól csinálsz, vagy csak jól helyezkedsz a csapatosztásnál!";
+                confettiType = "green";
+            } else {
+                personaTitle = "A KEDDI SZÜRKE EMINENCIÁS";
+                personaEmoji = "⚖️⚽";
+                personaBadge = `${p.winPct}% győzelem • ${p.points} pont`;
+                personaRoast = `Se nem kutyaütő, se nem aranylabdás (${p.wins} győzelem, ${p.losses} vereség). Te vagy a tökéletes arany középút, aki nélkül szétesne a létszám!`;
+                confettiType = "standard";
+            }
+
+            return {
+                attendancePct,
+                goalsPerMatch,
+                assistsPerMatch,
+                pointsPerMatch,
+                attendanceRoast,
+                personaTitle,
+                personaEmoji,
+                personaBadge,
+                personaRoast,
+                confettiType
+            };
+        }
+
+        /**
+         * SEGÉDFÜGGVÉNY: ÁTLÓS MARQUEE HÁTTÉR GENERÁLÁSA
+         */
+        function makeMarqueeBg(text, colorClass = 'text-white/10', reverse = false) {
+            return `
+                <div class="absolute top-14 -left-12 -right-12 -rotate-6 pointer-events-none overflow-hidden select-none">
+                    <div class="${reverse ? 'marquee-track-reverse' : 'marquee-track'} font-bold-tight text-4xl uppercase tracking-tighter ${colorClass} whitespace-nowrap">
+                        <span>${text} • ${text} • ${text} •&nbsp;</span>
+                        <span>${text} • ${text} • ${text} •&nbsp;</span>
+                    </div>
+                </div>
+                <div class="absolute bottom-16 -left-12 -right-12 -rotate-6 pointer-events-none overflow-hidden select-none">
+                    <div class="${reverse ? 'marquee-track' : 'marquee-track-reverse'} font-bold-tight text-4xl uppercase tracking-tighter ${colorClass} whitespace-nowrap">
+                        <span>${text} • ${text} • ${text} •&nbsp;</span>
+                        <span>${text} • ${text} • ${text} •&nbsp;</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * SZTORI DIÁK ÖSSZEÁLLÍTÁSA (SZEMÉLYES + 9 KÖZÖS LIGA-DÍJ)
+         */
+        function buildSlides(player) {
+            const slides = [];
+
+            // --- SZEMÉLYES DIÁK (HA VAN KIVÁLASZTOTT JÁTÉKOS) ---
+            if (player) {
+                const prof = getPlayerProfile(player);
+
+                // SZEMÉLYES 1: ÜDVÖZLÉS ÉS RÉSZVÉTEL ROAST
+                slides.push({
+                    id: 'personal-1',
+                    duration: 8000,
+                    bgStyle: 'background-color: #121212;',
+                    shapes: `
+                        <div class="absolute -top-20 -right-16 w-72 h-72 bg-[#1DB954] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-12 -left-20 w-72 h-72 bg-[#D2E798] opacity-25 blur-3xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg(player.name.toUpperCase(), 'text-[#1DB954]/15')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-[#1DB954] text-black text-[11px] font-extrabold uppercase tracking-wider brutal-shadow-sm" data-delay="100">
+                                    Személyre szabott Évzáró
+                                </span>
+                                <h1 class="reveal-item font-display text-3xl sm:text-4xl uppercase leading-[0.95] text-white" data-delay="350">
+                                    SZIA,<br/>
+                                    <span class="text-[#1DB954] bg-black px-2 py-0.5 inline-block -rotate-1 mt-1 border border-[#1DB954]/40">${player.name}!</span>
+                                </h1>
+                            </div>
+
+                            <div class="reveal-hero my-auto bg-[#D2E798] text-black rounded-3xl p-5 brutal-shadow space-y-3" data-delay="900">
+                                <div class="flex items-end justify-between">
+                                    <div>
+                                        <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-70">Jelenlét a szezonban</div>
+                                        <div class="font-bold-tight text-4xl sm:text-5xl leading-none mt-1">
+                                            <span class="counter" data-target="${player.matches}">0</span><span class="text-xl opacity-60"> / 39</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold-tight text-3xl text-black"><span class="counter" data-target="${prof.attendancePct}">0</span>%</div>
+                                        <div class="text-[10px] font-extrabold uppercase opacity-70">Ranglista #${player.rank}</div>
+                                    </div>
+                                </div>
+                                <div class="w-full h-3 bg-black/15 rounded-full overflow-hidden">
+                                    <div class="h-full bg-black rounded-full" style="width: ${prof.attendancePct}%"></div>
+                                </div>
+                                <p class="text-xs sm:text-sm font-bold leading-snug pt-1">
+                                    „${prof.attendanceRoast}”
+                                </p>
+                            </div>
+
+                            <div class="reveal-item text-center text-xs font-extrabold uppercase tracking-widest text-white/60" data-delay="1500">
+                                Nézzük, mit alkottál a pályán →
+                            </div>
+                        </div>
+                    `
+                });
+
+                // SZEMÉLYES 2: EGYÉNI SZÁMOK
+                slides.push({
+                    id: 'personal-2',
+                    duration: 8000,
+                    bgStyle: 'background-color: #6C3CE9;',
+                    shapes: `
+                        <div class="absolute -top-16 -left-16 w-72 h-72 bg-[#00D2FF] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-8 -right-16 w-64 h-64 bg-[#FF2E93] opacity-40 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('STATISZTIKA', 'text-black/15', true)}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#00D2FF] text-[11px] font-extrabold uppercase tracking-wider" data-delay="100">
+                                    ${player.name} • A Számok
+                                </span>
+                                <h2 class="reveal-item font-display text-3xl uppercase leading-none text-white" data-delay="350">
+                                    A matek nem hazudik...
+                                </h2>
+                            </div>
+
+                            <div class="reveal-hero grid grid-cols-2 gap-3 my-auto" data-delay="800">
+                                <div class="bg-[#121212] text-white p-4 rounded-2xl brutal-shadow-sm border border-white/10">
+                                    <div class="text-[10px] font-extrabold uppercase text-[#FFE600]">Gólok</div>
+                                    <div class="font-bold-tight text-4xl mt-1 counter" data-target="${player.goals}">0</div>
+                                    <div class="text-[11px] font-bold text-white/65 mt-1">${prof.goalsPerMatch} / meccs</div>
+                                </div>
+                                <div class="bg-[#121212] text-white p-4 rounded-2xl brutal-shadow-sm border border-white/10">
+                                    <div class="text-[10px] font-extrabold uppercase text-[#FF2E93]">Gólpasszok</div>
+                                    <div class="font-bold-tight text-4xl mt-1 counter" data-target="${player.assists}">0</div>
+                                    <div class="text-[11px] font-bold text-white/65 mt-1">${prof.assistsPerMatch} / meccs</div>
+                                </div>
+                                <div class="bg-[#FFE600] text-black p-4 rounded-2xl brutal-shadow-sm">
+                                    <div class="text-[10px] font-extrabold uppercase opacity-75">Kanadai Pont</div>
+                                    <div class="font-bold-tight text-4xl mt-1 counter" data-target="${player.points}">0</div>
+                                    <div class="text-[11px] font-extrabold opacity-75 mt-1">${prof.pointsPerMatch} / meccs</div>
+                                </div>
+                                <div class="bg-[#00D2FF] text-black p-4 rounded-2xl brutal-shadow-sm">
+                                    <div class="text-[10px] font-extrabold uppercase opacity-75">Győzelmi %</div>
+                                    <div class="font-bold-tight text-4xl mt-1"><span class="counter" data-target="${player.winPct}">0</span>%</div>
+                                    <div class="text-[11px] font-extrabold opacity-75 mt-1">${player.wins} GY / ${player.losses} V</div>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/75 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 flex items-center justify-between" data-delay="1450">
+                                <span class="text-xs font-bold text-white/85">Részesedésed a liga 1833 pontjából:</span>
+                                <span class="font-bold-tight text-lg text-[#FFE600]">${((player.points / TEAM_TOTALS.canadianPoints) * 100).toFixed(1)}%</span>
+                            </div>
+                        </div>
+                    `
+                });
+
+                // SZEMÉLYES 3: FOCI SZEMÉLYISÉGTÍPUS + ROAST
+                slides.push({
+                    id: 'personal-3',
+                    duration: 8500,
+                    confetti: prof.confettiType,
+                    bgStyle: 'background-color: #FF2E93;',
+                    shapes: `
+                        <div class="absolute top-8 -right-12 w-72 h-72 bg-[#FFE600] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-10 -left-16 w-72 h-72 bg-[#6C3CE9] opacity-45 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('DIAGNÓZIS', 'text-black/15')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#FFE600] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    Személyes Diagnózis
+                                </span>
+                                <p class="reveal-item font-bold-tight text-xl sm:text-2xl leading-tight text-white drop-shadow" data-delay="450">
+                                    Átnéztük minden mozdulatodat, és megszületett az ítélet...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center space-y-3">
+                                <p class="reveal-item hype-pulse text-xs sm:text-sm font-extrabold uppercase tracking-widest text-black bg-[#FFE600] inline-block px-4 py-1 rounded-full brutal-shadow-sm" data-delay="1100">
+                                    🥁 Dobpergés... A te idei profilod:
+                                </p>
+
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-white/20" data-delay="2100">
+                                    <div class="text-5xl mb-2">${prof.personaEmoji}</div>
+                                    <h2 class="font-display text-2xl sm:text-3xl uppercase text-[#FFE600] leading-none">
+                                        ${prof.personaTitle}
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#FF2E93] text-white font-extrabold text-xs px-3.5 py-1 rounded-full">
+                                        ${prof.personaBadge}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/80 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2800">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „${prof.personaRoast}”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                });
+            }
+
+            // --- KÖZÖS LIGA-DÍJAK (9 FÓKUSZÁLT, NEO-BRUTALISTA, ROASTOLÓS DIA) ---
+            slides.push(
+                // 1. LIGA ÖSSZKÉP
+                {
+                    id: 'intro',
+                    duration: 8000,
+                    bgStyle: 'background-color: #121212;',
+                    shapes: `
+                        <div class="absolute -top-20 -right-12 w-72 h-72 bg-[#1DB954] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-12 -left-16 w-72 h-72 bg-[#FF5E1A] opacity-30 blur-3xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('KEDDI FOCI • 1082 GÓL', 'text-white/10')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-[#1DB954] text-black text-[11px] font-extrabold uppercase tracking-wider brutal-shadow-sm" data-delay="100">
+                                    ${player ? 'Most pedig a közös díjak!' : 'A Szezon Számokban'}
+                                </span>
+                                <h1 class="reveal-item font-display text-4xl sm:text-5xl uppercase leading-[0.92] text-white" data-delay="350">
+                                    39 KEDD.<br/>
+                                    <span class="text-[#1DB954]">1082 GÓL.</span>
+                                </h1>
+                            </div>
+
+                            <div class="reveal-hero grid grid-cols-2 gap-2.5 my-auto" data-delay="850">
+                                <div class="bg-[#1DB954] text-black p-3.5 rounded-2xl brutal-shadow-sm">
+                                    <div class="font-bold-tight text-3xl sm:text-4xl counter" data-target="39">0</div>
+                                    <div class="text-[11px] font-extrabold uppercase">Összes Meccs</div>
+                                </div>
+                                <div class="bg-[#FFE600] text-black p-3.5 rounded-2xl brutal-shadow-sm">
+                                    <div class="font-bold-tight text-3xl sm:text-4xl counter" data-target="1082">0</div>
+                                    <div class="text-[11px] font-extrabold uppercase">Összes Gól</div>
+                                </div>
+                                <div class="bg-[#FF2E93] text-white p-3.5 rounded-2xl brutal-shadow-sm">
+                                    <div class="font-bold-tight text-3xl sm:text-4xl counter" data-target="751">0</div>
+                                    <div class="text-[11px] font-extrabold uppercase">Összes Gólpassz</div>
+                                </div>
+                                <div class="bg-[#00D2FF] text-black p-3.5 rounded-2xl brutal-shadow-sm">
+                                    <div class="font-bold-tight text-3xl sm:text-4xl counter" data-target="1833">0</div>
+                                    <div class="text-[11px] font-extrabold uppercase">Kanadai Pont</div>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-zinc-900/95 border-2 border-[#FF5E1A] p-3.5 rounded-2xl space-y-1 brutal-shadow-sm" data-delay="1500">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold uppercase text-[#FF5E1A]">Átlagos részvétel</span>
+                                    <span class="font-bold-tight text-xl text-white"><span class="counter" data-target="29">0</span>%</span>
+                                </div>
+                                <p class="text-xs font-bold italic text-white/90 leading-snug">
+                                    „29%-os átlagos részvétel... többet mondtátok le a focit 'fáj a derekam' indokkal, mint amennyiszer eljöttetek.”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 2. A LEGNAGYOBB KUTYAÜTŐ - KATONA DANI
+                {
+                    id: 'kutyaubo',
+                    duration: 8500,
+                    confetti: 'pink',
+                    bgStyle: 'background-color: #FF2E93;',
+                    shapes: `
+                        <div class="absolute -top-16 -left-16 w-72 h-72 bg-[#121212] opacity-35 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-12 -right-12 w-64 h-64 bg-[#FFE600] opacity-35 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('KUTYAÜTŐ • 13%', 'text-black/15')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#FF2E93] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    Legrosszabb győzelmi % (min. 5 meccs)
+                                </span>
+                                <p class="reveal-item hype-pulse font-bold-tight text-2xl sm:text-3xl leading-tight text-black" data-delay="450">
+                                    🥁 Dobpergéééés...<br/>A legnagyobb kutyaütőőő:
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-[#FFE600]" data-delay="1800">
+                                    <div class="text-5xl mb-2">🐶💀</div>
+                                    <h2 class="font-display text-3xl sm:text-4xl uppercase text-[#FFE600] leading-none">
+                                        KATONA DANI
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#FF2E93] text-white font-extrabold text-lg px-4 py-1 rounded-full">
+                                        13% győzelem
+                                    </div>
+                                    <p class="text-xs font-bold text-white/75 mt-2">
+                                        1 győzelem • 7 vereség (8 meccsen)
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2550">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „Ha Danival kerülsz egy csapatba, már bemelegítésnél keresheted a kifogásokat. 8 meccsből 1 győzelem – de a mi emberünk!”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 3. PASSZ-ALLERGIÁS GÓLGÉP - ZORKÓCZY PEPE
+                {
+                    id: 'golgep',
+                    duration: 8500,
+                    confetti: 'fire',
+                    bgStyle: 'background-color: #FF5E1A;',
+                    shapes: `
+                        <div class="absolute top-10 -right-12 w-72 h-72 bg-[#FFE600] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-14 -left-16 w-64 h-64 bg-[#121212] opacity-35 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('182 GÓL • NO PASS', 'text-black/15', true)}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#FFE600] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    Passz-allergiás Gólgép
+                                </span>
+                                <p class="reveal-item font-bold-tight text-2xl sm:text-3xl leading-tight text-black" data-delay="450">
+                                    Nála a csapattárs csak díszlet...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-white/20" data-delay="1750">
+                                    <div class="text-5xl mb-2">⚽💥</div>
+                                    <h2 class="font-display text-3xl sm:text-4xl uppercase text-[#FF5E1A] leading-none">
+                                        ZORKÓCZY PEPE
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#FFE600] text-black font-extrabold text-lg px-4 py-1 rounded-full">
+                                        182 GÓL
+                                    </div>
+                                    <p class="text-xs font-bold text-white/80 mt-2">
+                                        Mindössze 43 gólpassz • 39% győzelmi arány
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2500">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „182 gól mellett csak 43 gólpassz. Ha Pepe megkapja a labdát, a csapattársak nyugodtan leülhetnek sörözni. Egyedül is lehet 6 gólt lőni, aztán kikapni.”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 4. A GÓLPASSZKIRÁLY - PÉTER ATI
+                {
+                    id: 'golpassz',
+                    duration: 8500,
+                    confetti: 'cyan',
+                    bgStyle: 'background-color: #00D2FF;',
+                    shapes: `
+                        <div class="absolute -top-14 -left-14 w-72 h-72 bg-[#6C3CE9] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-14 -right-12 w-64 h-64 bg-[#D2E798] opacity-40 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('110 GÓLPASSZ', 'text-black/15')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#00D2FF] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    A Gólpasszkirály
+                                </span>
+                                <p class="reveal-item font-bold-tight text-2xl sm:text-3xl leading-tight text-black" data-delay="450">
+                                    A pálya önzetlen pincére, aki tálcán kínálja a gólokat...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-[#00D2FF]" data-delay="1750">
+                                    <div class="text-5xl mb-2">🎯🍽️</div>
+                                    <h2 class="font-display text-3xl sm:text-4xl uppercase text-[#00D2FF] leading-none">
+                                        PÉTER ATI
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#D2E798] text-black font-extrabold text-lg px-4 py-1 rounded-full">
+                                        110 GÓLPASSZ
+                                    </div>
+                                    <p class="text-xs font-bold text-white/80 mt-2">
+                                        105 gól • 41% győzelmi arány
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2500">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „110 gólpassz! Ati valószínűleg a boltban is mindenkit maga elé enged a kasszánál. Még az üres kapu elől is inkább lepasszolja!”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 5. A CSAPAT IGÁSLOVA & MVP - ZORKÓCZY TOMI
+                {
+                    id: 'mvp',
+                    duration: 8500,
+                    confetti: 'gold',
+                    bgStyle: 'background-color: #FFE600;',
+                    shapes: `
+                        <div class="absolute top-6 right-0 w-72 h-72 bg-[#1DB954] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-14 -left-14 w-64 h-64 bg-[#FF5E1A] opacity-35 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('MVP • 250 PONT', 'text-black/15', true)}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#FFE600] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    A Csapat Igáslova &amp; MVP
+                                </span>
+                                <p class="reveal-item font-bold-tight text-2xl sm:text-3xl leading-tight text-black" data-delay="450">
+                                    Gyakorlatilag ott alszik a pályán, és közben mindent visz...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-black" data-delay="1750">
+                                    <div class="text-5xl mb-2">👑🏠</div>
+                                    <h2 class="font-display text-3xl sm:text-4xl uppercase text-[#FFE600] leading-none">
+                                        ZORKÓCZY TOMI
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#1DB954] text-black font-extrabold text-lg px-4 py-1 rounded-full">
+                                        250 KANADAI PONT
+                                    </div>
+                                    <p class="text-xs font-bold text-white/85 mt-2">
+                                        33/39 meccs • 142 gól • 108 gólpassz
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2500">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „39-ből 33 meccsen ott volt, albérletet fizethetne a pályán. 250 pontot összekapart, de 16-szor így is kikapott – legalább mindig kéznél van!”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 6. A NYERŐGÉPEK - DAUNER KRISTÓF & KIÁCZ MISI
+                {
+                    id: 'nyerogepek',
+                    duration: 8500,
+                    confetti: 'green',
+                    bgStyle: 'background-color: #1DB954;',
+                    shapes: `
+                        <div class="absolute -top-12 -left-12 w-72 h-72 bg-[#D2E798] opacity-50 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-14 -right-12 w-64 h-64 bg-[#121212] opacity-35 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('68% GYŐZELEM • NYERŐGÉPEK', 'text-black/15', true)}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#1DB954] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    A Nyerőgépek (min. 10 meccs)
+                                </span>
+                                <p class="reveal-item font-bold-tight text-2xl sm:text-3xl leading-tight text-black" data-delay="450">
+                                    Ha velük vagy egy csapatban, gyakorlatilag nyersz...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-[#D2E798]" data-delay="1750">
+                                    <div class="text-5xl mb-2">🏆⚡</div>
+                                    <h2 class="font-display text-2xl sm:text-3xl uppercase text-[#D2E798] leading-tight">
+                                        DAUNER KRISTÓF<br/>
+                                        <span class="text-[#1DB954]">&amp;</span> KIÁCZ MISI
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#1DB954] text-black font-extrabold text-lg px-4 py-1 rounded-full">
+                                        68% GYŐZELEM
+                                    </div>
+                                    <p class="text-xs font-bold text-white/80 mt-2">
+                                        Kristóf: 17/25 meccs • Misi: 13/19 meccs
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2500">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „68%-os győzelmi arány! Nem tudni, hogy tényleg ennyire jók, vagy csak gyanúsan mindig ők osztják a csapatokat. A többiek már fontolgatják a VAR-t!”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 7. A ZAKÓGYŰJTŐK
+                {
+                    id: 'zakogyujtok',
+                    duration: 8500,
+                    confetti: 'pink',
+                    bgStyle: 'background-color: #6C3CE9;',
+                    shapes: `
+                        <div class="absolute -top-12 -right-12 w-72 h-72 bg-[#FF2E93] opacity-45 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-14 -left-14 w-64 h-64 bg-[#121212] opacity-45 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('17 VERESÉG • ZAKÓ', 'text-white/15')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-[#FFE600] text-black text-[11px] font-extrabold uppercase tracking-wider brutal-shadow-sm" data-delay="150">
+                                    A Zakógyűjtők • Legtöbb vereség
+                                </span>
+                                <p class="reveal-item font-bold-tight text-2xl sm:text-3xl leading-tight text-white" data-delay="450">
+                                    Akik a legtöbbször sétáltak le lehajtott fejjel...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-[#FF2E93]" data-delay="1750">
+                                    <div class="text-5xl mb-2">🧥📉</div>
+                                    <h2 class="font-display text-3xl sm:text-4xl uppercase text-[#FF2E93] leading-none">
+                                        ZORKÓCZY PEPE
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#FF2E93] text-white font-extrabold text-lg px-4 py-1 rounded-full">
+                                        17 VERESÉG
+                                    </div>
+                                    <div class="mt-3 pt-2.5 border-t border-white/15 text-[11px] font-bold text-white/80">
+                                        Szorosan mögötte (16-16 vereség):<br/>
+                                        <span class="text-[#FFE600]">Zorkóczy Tomi • Nobilis Dani • Péter Ati</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2500">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „Pepe 17 zakóval bérletet váltott a vereségekre. Különdíj Nobilis Daninak, aki 16 vereséggel tartotta vele a lépést, csak ő közben mindössze 50 gólt lőtt.”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 8. POTYAUTAS BAJNOKOK - SALLAI BÁLINT & PINTÉR ZSOLT
+                {
+                    id: 'potyautasok',
+                    duration: 8500,
+                    confetti: 'gold',
+                    bgStyle: 'background-color: #D2E798;',
+                    shapes: `
+                        <div class="absolute top-10 -right-14 w-72 h-72 bg-[#1DB954] opacity-40 blur-2xl animate-blob"></div>
+                        <div class="absolute bottom-12 -left-14 w-64 h-64 bg-[#00D2FF] opacity-35 blur-2xl animate-blob-reverse"></div>
+                        ${makeMarqueeBg('100% WIN • 0 PONT', 'text-black/15')}
+                    `,
+                    render: () => `
+                        <div class="flex flex-col justify-between h-full py-2">
+                            <div class="space-y-2.5">
+                                <span class="reveal-item inline-block px-3 py-1 rounded-full bg-black text-[#D2E798] text-[11px] font-extrabold uppercase tracking-wider" data-delay="150">
+                                    Potyautas Bajnokok
+                                </span>
+                                <p class="reveal-item font-bold-tight text-2xl sm:text-3xl leading-tight text-black" data-delay="450">
+                                    1 meccses legendák: bejöttek, nyertek, leléptek...
+                                </p>
+                            </div>
+
+                            <div class="my-auto py-2 text-center">
+                                <div class="reveal-hero bg-[#121212] text-white rounded-3xl p-5 brutal-shadow border-2 border-black" data-delay="1750">
+                                    <div class="text-5xl mb-2">👻🏅</div>
+                                    <h2 class="font-display text-2xl sm:text-3xl uppercase text-[#FFE600] leading-tight">
+                                        SALLAI BÁLINT<br/>
+                                        <span class="text-[#D2E798]">&amp;</span> PINTÉR ZSOLT
+                                    </h2>
+                                    <div class="mt-3 inline-block bg-[#D2E798] text-black font-extrabold text-sm sm:text-base px-4 py-1 rounded-full">
+                                        100% GYŐZELEM • 0 PONT
+                                    </div>
+                                    <p class="text-xs font-bold text-white/80 mt-2">
+                                        1 meccs • 0 gól • 0 gólpassz
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-item bg-black/85 backdrop-blur-md p-4 rounded-2xl border border-white/15" data-delay="2500">
+                                <p class="text-xs sm:text-sm font-bold italic text-white leading-snug">
+                                    „0 gól, 0 gólpassz, 100% győzelem! Bebizonyították, hogy hozzá sem kell érni a labdához ahhoz, hogy veretlen legendaként vonulj vissza. Zseniális munkamorál!”
+                                </p>
+                            </div>
+                        </div>
+                    `
+                },
+
+                // 9. ZÁRÓ ÖSSZEFOGLALÓ KÁRTYA (4 NEON TÉMA GOMBBAL)
+                {
+                    id: 'summary',
+                    duration: 25000,
+                    confetti: 'gold',
+                    bgStyle: 'background-color: #121212;',
+                    shapes: `
+                        <div class="absolute -top-20 -left-20 w-72 h-72 bg-[#1DB954] opacity-25 blur-3xl"></div>
+                        <div class="absolute -bottom-20 -right-20 w-72 h-72 bg-[#FF2E93] opacity-25 blur-3xl"></div>
+                    `,
+                    render: () => {
+                        const prof = player ? getPlayerProfile(player) : null;
+                        return `
+                        <div class="flex flex-col justify-between h-full py-1">
+                            <!-- Megosztható Összefoglaló Kártya -->
+                            <div id="share-summary-card" class="reveal-item bg-[#1DB954] text-black rounded-3xl p-4 brutal-shadow space-y-2.5 transition-colors duration-300" data-delay="100">
+                                <!-- Fejléc -->
+                                <div class="flex items-center justify-between border-b border-black/15 pb-2">
+                                    <div>
+                                        <div class="text-[10px] font-extrabold uppercase tracking-widest opacity-75">
+                                            ${player ? `${player.name} • Egyéni Kiadás` : 'Hivatalos Liga Összesítő'}
+                                        </div>
+                                        <h2 class="font-display text-lg sm:text-xl uppercase leading-none">KEDDI FOCI — ÉVZÁRÓ</h2>
+                                    </div>
+                                    <span class="text-[10px] font-extrabold bg-black text-white px-2.5 py-1 rounded-full">
+                                        ${player ? `#${player.rank} RANGLISTA` : '39 MECCS'}
+                                    </span>
+                                </div>
+
+                                ${player ? `
+                                <!-- Személyes blokk -->
+                                <div class="bg-black/10 rounded-2xl p-2.5 space-y-1.5">
+                                    <div class="flex items-center justify-between text-[11px] font-extrabold">
+                                        <span>${prof.personaEmoji} ${prof.personaTitle}</span>
+                                        <span>${player.winPct}% WIN</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1.5 text-center">
+                                        <div class="bg-black/10 rounded-xl py-1">
+                                            <div class="font-bold-tight text-sm">${player.matches}</div>
+                                            <div class="text-[8px] font-extrabold uppercase opacity-75">Meccs</div>
+                                        </div>
+                                        <div class="bg-black/10 rounded-xl py-1">
+                                            <div class="font-bold-tight text-sm">${player.goals}</div>
+                                            <div class="text-[8px] font-extrabold uppercase opacity-75">Gól</div>
+                                        </div>
+                                        <div class="bg-black/10 rounded-xl py-1">
+                                            <div class="font-bold-tight text-sm">${player.assists}</div>
+                                            <div class="text-[8px] font-extrabold uppercase opacity-75">Passz</div>
+                                        </div>
+                                        <div class="bg-black/10 rounded-xl py-1">
+                                            <div class="font-bold-tight text-sm">${player.points}</div>
+                                            <div class="text-[8px] font-extrabold uppercase opacity-75">Pont</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                ` : ''}
+
+                                <!-- Top 5 Ranglista & Fő Díjazottak 2 oszlopban -->
+                                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                                    <div class="space-y-1">
+                                        <div class="text-[9px] font-extrabold uppercase tracking-wider opacity-70">Top 5 Ranglista</div>
+                                        <div class="text-[11px] font-extrabold space-y-0.5 leading-tight">
+                                            <div>1. Dauner Kristóf</div>
+                                            <div>2. Zorkóczy Tomi</div>
+                                            <div>3. Kiácz Misi</div>
+                                            <div>4. Nobilis Dani</div>
+                                            <div>5. Balogh Andris</div>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="text-[9px] font-extrabold uppercase tracking-wider opacity-70">Fő Díjazottak</div>
+                                        <div class="text-[11px] font-extrabold space-y-0.5 leading-tight">
+                                            <div>👑 Tomi (250 kp)</div>
+                                            <div>⚽ Pepe (182 gól)</div>
+                                            <div>🎯 Ati (110 gp)</div>
+                                            <div>🏆 Kristóf/Misi 68%</div>
+                                            <div>🐶 Katona Dani 13%</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Lábléc -->
+                                <div class="pt-1.5 border-t border-black/15 flex items-center justify-between text-[10px] font-extrabold opacity-80">
+                                    <span>1082 Gól • 751 Gólpassz</span>
+                                    <span>#KeddiFociÉvzáró</span>
+                                </div>
+                            </div>
+
+                            <!-- 4 Neon Kártya Színtéma Váltó -->
+                            <div class="reveal-item relative z-40 flex items-center justify-center gap-3 py-1.5" data-delay="350">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/60">Kártya színe:</span>
+                                <button type="button" data-card-theme="green" class="w-6 h-6 rounded-full bg-[#1DB954] border-2 border-white shadow cursor-pointer transition hover:scale-110" title="Neon Zöld"></button>
+                                <button type="button" data-card-theme="pink" class="w-6 h-6 rounded-full bg-[#FF2E93] border-2 border-white/40 shadow cursor-pointer transition hover:scale-110" title="Neon Pink"></button>
+                                <button type="button" data-card-theme="yellow" class="w-6 h-6 rounded-full bg-[#FFE600] border-2 border-white/40 shadow cursor-pointer transition hover:scale-110" title="Neon Sárga"></button>
+                                <button type="button" data-card-theme="purple" class="w-6 h-6 rounded-full bg-[#6C3CE9] border-2 border-white/40 shadow cursor-pointer transition hover:scale-110" title="Neon Lila"></button>
+                            </div>
+
+                            <!-- Akció gombok -->
+                            <div class="reveal-item relative z-40 grid grid-cols-3 gap-2" data-delay="500">
+                                <button id="btn-copy-summary" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white font-extrabold text-[11px] py-2.5 px-2 rounded-full border border-white/20 transition flex items-center justify-center gap-1 cursor-pointer">
+                                    <span>📋</span> Másolás
+                                </button>
+                                <button id="btn-restart" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white font-extrabold text-[11px] py-2.5 px-2 rounded-full border border-white/20 transition flex items-center justify-center gap-1 cursor-pointer">
+                                    <span>↻</span> Újranézés
+                                </button>
+                                <button id="btn-new-player" class="bg-[#1DB954] hover:bg-[#1ed760] active:scale-95 text-black font-extrabold text-[11px] py-2.5 px-2 rounded-full shadow-lg transition flex items-center justify-center gap-1 cursor-pointer">
+                                    <span>👤</span> Új játékos
+                                </button>
+                            </div>
+                        </div>
+                        `;
+                    }
+                }
+            );
+
+            return slides;
+        }
+
+        /**
+         * ALKALMAZÁS ÁLLAPOT ÉS VEZÉRLÉS
+         */
+        let selectedPlayer = null;
+        let activePlayer = null;
+        let activeSlides = [];
+        let currentIndex = 0;
+        let isPaused = true;
+        let storyFinished = false;
+        let slideStartTime = 0;
+        let elapsedBeforePause = 0;
+        let pendingReveals = [];
+        let rafId = null;
+        let dropdownHighlightIdx = -1;
+
+        // DOM elemek
+        const startScreen = document.getElementById('start-screen');
+        const playerPicker = document.getElementById('player-picker');
+        const playerSearchInput = document.getElementById('player-search');
+        const clearPlayerBtn = document.getElementById('clear-player-btn');
+        const toggleDropdownBtn = document.getElementById('toggle-dropdown-btn');
+        const playerDropdown = document.getElementById('player-dropdown');
+        const selectedPlayerPreview = document.getElementById('selected-player-preview');
+        const previewName = document.getElementById('preview-name');
+        const previewMeta = document.getElementById('preview-meta');
+        const previewRank = document.getElementById('preview-rank');
+        const btnStartPersonal = document.getElementById('btn-start-personal');
+        const btnStartPersonalText = document.getElementById('btn-start-personal-text');
+        const btnStartTeam = document.getElementById('btn-start-team');
+
+        // Zene feltöltés DOM elemek
+        const audioFileInput = document.getElementById('audio-file-input');
+        const audioDropZone = document.getElementById('audio-drop-zone');
+        const audioEmptyState = document.getElementById('audio-empty-state');
+        const audioLoadedState = document.getElementById('audio-loaded-state');
+        const audioLoadedName = document.getElementById('audio-loaded-name');
+        const btnRemoveAudio = document.getElementById('btn-remove-audio');
+        const startMusicHint = document.getElementById('start-music-hint');
+        const btnHeaderUpload = document.getElementById('btn-header-upload');
+
+        // Sztori felület DOM elemek
+        const storyHeader = document.getElementById('story-header');
+        const headerPlayerBadge = document.getElementById('header-player-badge');
+        const progressContainer = document.getElementById('progress-container');
+        const slideContent = document.getElementById('slide-content');
+        const slideBg = document.getElementById('slide-bg');
+        const slideCounter = document.getElementById('slide-counter');
+        const storyFooter = document.getElementById('story-footer');
+
+        const btnPause = document.getElementById('btn-pause');
+        const pauseIcon = document.getElementById('pause-icon');
+        const btnMusic = document.getElementById('btn-music');
+        const headerEq = document.getElementById('header-eq');
+        const footerEq = document.getElementById('footer-eq');
+        const musicLabel = document.getElementById('music-label');
+
+        function normalizeText(str) {
+            return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = text;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2600);
+        }
+
+        function updateAudioStartUI(fileName) {
+            audioEmptyState.classList.add('hidden');
+            audioLoadedState.classList.remove('hidden');
+            audioLoadedName.textContent = `Betöltve: ${fileName} ✓`;
+            audioDropZone.classList.remove('border-white/30');
+            audioDropZone.classList.add('border-[#1DB954]', 'bg-[#1DB954]/10');
+            startMusicHint.textContent = `Saját mulatós zene készen áll: ${fileName}`;
+        }
+
+        function resetAudioStartUI() {
+            audioLoadedState.classList.add('hidden');
+            audioEmptyState.classList.remove('hidden');
+            audioDropZone.classList.add('border-white/30');
+            audioDropZone.classList.remove('border-[#1DB954]', 'bg-[#1DB954]/10');
+            startMusicHint.textContent = 'Ha nem töltesz fel fájlt, a beépített háttérzene indul el';
+            audioFileInput.value = '';
+        }
+
+        function updateMusicUI(isPlayingAudio, isPausedState = false) {
+            if (isPlayingAudio && !isPausedState) {
+                headerEq.classList.remove('eq-paused');
+                headerEq.classList.add('eq-playing');
+                footerEq.classList.remove('eq-paused');
+                footerEq.classList.add('eq-playing');
+                musicLabel.textContent = 'Zene';
+            } else {
+                headerEq.classList.remove('eq-playing');
+                headerEq.classList.add('eq-paused');
+                footerEq.classList.remove('eq-playing');
+                footerEq.classList.add('eq-paused');
+                musicLabel.textContent = isPausedState ? 'Szünet' : 'Néma';
+            }
+        }
+
+        // Fájl feltöltés és Drag & Drop események
+        audioDropZone.addEventListener('click', (e) => {
+            if (e.target.closest('#btn-remove-audio')) return;
+            audioFileInput.click();
+        });
+
+        btnHeaderUpload.addEventListener('click', (e) => {
+            e.stopPropagation();
+            audioFileInput.click();
+        });
+
+        audioFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) audioManager.loadCustomFile(file);
+        });
+
+        btnRemoveAudio.addEventListener('click', (e) => {
+            e.stopPropagation();
+            audioManager.removeCustomFile();
+            showToast('Saját zene eltávolítva');
+        });
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            audioDropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                audioDropZone.classList.add('drop-zone-active');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            audioDropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                audioDropZone.classList.remove('drop-zone-active');
+            });
+        });
+
+        audioDropZone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer.files[0];
+            if (file && (file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg)$/i.test(file.name))) {
+                audioManager.loadCustomFile(file);
+            } else {
+                showToast('Csak hangfájlt (MP3, WAV, M4A) tölthetsz fel!');
+            }
+        });
+
+        // Játékoslista szűrése, megnyitása, bezárása és kiválasztása
+        function isDropdownOpen() {
+            return !playerDropdown.classList.contains('hidden');
+        }
+
+        function closePlayerDropdown() {
+            playerDropdown.classList.add('hidden');
+            toggleDropdownBtn.style.transform = 'translateY(-50%) rotate(0deg)';
+            dropdownHighlightIdx = -1;
+        }
+
+        function updateDropdownHighlight() {
+            const items = playerDropdown.querySelectorAll('button[data-player-name]');
+            items.forEach((btn, idx) => {
+                if (idx === dropdownHighlightIdx) {
+                    btn.classList.add('bg-white/15');
+                    btn.scrollIntoView({ block: 'nearest' });
+                } else {
+                    btn.classList.remove('bg-white/15');
+                }
+            });
+        }
+
+        function renderPlayerDropdown(filterText = '') {
+            const query = normalizeText(filterText.trim());
+            const filtered = query
+                ? PLAYERS_DB.filter(p => normalizeText(p.name).includes(query))
+                : PLAYERS_DB;
+
+            dropdownHighlightIdx = -1;
+
+            if (filtered.length === 0) {
+                playerDropdown.innerHTML = `<div class="px-4 py-3 text-xs font-bold text-white/50 text-center">Nincs ilyen játékos a listában</div>`;
+            } else {
+                playerDropdown.innerHTML = filtered.map(p => {
+                    const isSelected = selectedPlayer && selectedPlayer.name === p.name;
+                    return `
+                    <button type="button" role="option" aria-selected="${isSelected}" data-player-name="${p.name}"
+                        class="w-full text-left px-4 py-2.5 ${isSelected ? 'bg-[#1DB954]/20' : ''} hover:bg-white/10 active:bg-white/20 transition flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-sm font-extrabold ${isSelected ? 'text-[#1DB954]' : 'text-white'}">${p.name}${isSelected ? ' ✓' : ''}</div>
+                            <div class="text-[11px] font-semibold text-white/60">${p.matches} meccs • ${p.goals} gól • ${p.assists} gp • ${p.winPct}%</div>
+                        </div>
+                        <span class="text-xs font-black text-black bg-[#1DB954] px-2 py-0.5 rounded-full">#${p.rank}</span>
+                    </button>
+                `;
+                }).join('');
+            }
+            playerDropdown.classList.remove('hidden');
+            toggleDropdownBtn.style.transform = 'translateY(-50%) rotate(180deg)';
+        }
+
+        function selectPlayer(playerObj) {
+            selectedPlayer = playerObj;
+            playerSearchInput.value = playerObj.name;
+            closePlayerDropdown();
+            clearPlayerBtn.classList.remove('hidden');
+
+            previewName.textContent = playerObj.name;
+            previewMeta.textContent = `${playerObj.matches} meccs • ${playerObj.points} pont • ${playerObj.winPct}% győzelem`;
+            previewRank.textContent = `#${playerObj.rank}`;
+            selectedPlayerPreview.classList.remove('hidden');
+
+            btnStartPersonal.disabled = false;
+            btnStartPersonalText.textContent = `${playerObj.name} — Saját összefoglaló indítása`;
+        }
+
+        function clearSelectedPlayer(clearInput = true) {
+            selectedPlayer = null;
+            if (clearInput) playerSearchInput.value = '';
+            clearPlayerBtn.classList.toggle('hidden', playerSearchInput.value.trim() === '');
+            selectedPlayerPreview.classList.add('hidden');
+            btnStartPersonal.disabled = true;
+            btnStartPersonalText.textContent = 'Saját összefoglaló indítása';
+        }
+
+        function openDropdownSmart() {
+            // Ha már ki van választva egy játékos és a mező pontosan a nevét tartalmazza, mutassuk a teljes listát
+            const filter = (selectedPlayer && playerSearchInput.value === selectedPlayer.name)
+                ? ''
+                : playerSearchInput.value;
+            renderPlayerDropdown(filter);
+        }
+
+        playerSearchInput.addEventListener('focus', () => openDropdownSmart());
+        playerSearchInput.addEventListener('click', () => {
+            if (!isDropdownOpen()) openDropdownSmart();
+        });
+
+        playerSearchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (selectedPlayer && val !== selectedPlayer.name) {
+                clearSelectedPlayer(false);
+            }
+            clearPlayerBtn.classList.toggle('hidden', val.trim() === '');
+            renderPlayerDropdown(val);
+        });
+
+        playerSearchInput.addEventListener('keydown', (e) => {
+            const items = playerDropdown.querySelectorAll('button[data-player-name]');
+            if (e.key === 'Escape') {
+                closePlayerDropdown();
+                return;
+            }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!isDropdownOpen()) openDropdownSmart();
+                const updatedItems = playerDropdown.querySelectorAll('button[data-player-name]');
+                if (updatedItems.length > 0) {
+                    dropdownHighlightIdx = (dropdownHighlightIdx + 1) % updatedItems.length;
+                    updateDropdownHighlight();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!isDropdownOpen()) openDropdownSmart();
+                const updatedItems = playerDropdown.querySelectorAll('button[data-player-name]');
+                if (updatedItems.length > 0) {
+                    dropdownHighlightIdx = (dropdownHighlightIdx - 1 + updatedItems.length) % updatedItems.length;
+                    updateDropdownHighlight();
+                }
+            } else if (e.key === 'Enter' && isDropdownOpen() && items.length > 0) {
+                e.preventDefault();
+                const targetBtn = items[dropdownHighlightIdx >= 0 ? dropdownHighlightIdx : 0];
+                const found = PLAYERS_DB.find(p => p.name === targetBtn.getAttribute('data-player-name'));
+                if (found) selectPlayer(found);
+            }
+        });
+
+        toggleDropdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isDropdownOpen()) {
+                closePlayerDropdown();
+            } else {
+                playerSearchInput.focus();
+                openDropdownSmart();
+            }
+        });
+
+        clearPlayerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearSelectedPlayer(true);
+            playerSearchInput.focus();
+            renderPlayerDropdown('');
+        });
+
+        playerDropdown.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-player-name]');
+            if (!btn) return;
+            const found = PLAYERS_DB.find(p => p.name === btn.getAttribute('data-player-name'));
+            if (found) selectPlayer(found);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#player-picker')) {
+                closePlayerDropdown();
+            }
+        });
+
+        // Konfetti effekt
+        function fireConfetti(type) {
+            if (typeof confetti !== 'function') return;
+            const palettes = {
+                gold: ['#FFE600', '#1DB954', '#ffffff'],
+                pink: ['#FF2E93', '#FFE600', '#ffffff'],
+                fire: ['#FF5E1A', '#FFE600', '#FF2E93'],
+                cyan: ['#00D2FF', '#D2E798', '#ffffff'],
+                green: ['#1DB954', '#D2E798', '#FFE600'],
+                standard: ['#1DB954', '#FF2E93', '#FFE600', '#00D2FF']
+            };
+            confetti({
+                particleCount: 70,
+                spread: 75,
+                origin: { y: 0.62 },
+                colors: palettes[type] || palettes.standard
+            });
+        }
+
+        // Pörgő számláló animáció
+        function animateCounters(container) {
+            const counters = container.querySelectorAll('.counter');
+            counters.forEach(el => {
+                if (el.dataset.animated === '1') return;
+                el.dataset.animated = '1';
+                const target = parseInt(el.getAttribute('data-target'), 10);
+                if (isNaN(target)) return;
+                const duration = 900;
+                const startTime = performance.now();
+                function update(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.round(target * eased);
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        // Progress barok felépítése
+        function buildProgressBars() {
+            progressContainer.innerHTML = activeSlides.map((_, idx) => `
+                <div class="h-1 flex-1 bg-white/25 rounded-full overflow-hidden">
+                    <div id="prog-${idx}" class="progress-fill"></div>
+                </div>
+            `).join('');
+        }
+
+        function clearPendingReveals() {
+            pendingReveals.forEach(task => {
+                if (task.timerId !== null) clearTimeout(task.timerId);
+            });
+            pendingReveals = [];
+        }
+
+        function pausePendingReveals() {
+            const now = performance.now();
+            pendingReveals.forEach(task => {
+                if (!task.done && task.timerId !== null) {
+                    clearTimeout(task.timerId);
+                    task.timerId = null;
+                    task.remaining = Math.max(0, task.remaining - (now - task.startedAt));
+                }
+            });
+        }
+
+        function resumePendingReveals() {
+            const now = performance.now();
+            pendingReveals.forEach(task => {
+                if (!task.done && task.timerId === null) {
+                    task.startedAt = now;
+                    task.timerId = setTimeout(() => {
+                        task.done = true;
+                        task.timerId = null;
+                        task.el.classList.add('active');
+                        animateCounters(task.el);
+                        if (task.triggerConfetti) fireConfetti(task.confettiType);
+                    }, Math.max(0, task.remaining));
+                }
+            });
+        }
+
+        // Dia megjelenítése
+        function showSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= activeSlides.length) {
+                isPaused = true;
+                storyFinished = true;
+                pauseIcon.textContent = '▶';
+                return;
+            }
+
+            currentIndex = index;
+            storyFinished = false;
+            elapsedBeforePause = 0;
+            slideStartTime = performance.now();
+            clearPendingReveals();
+
+            const slide = activeSlides[index];
+
+            // Progress barok frissítése
+            activeSlides.forEach((_, idx) => {
+                const fill = document.getElementById(`prog-${idx}`);
+                if (!fill) return;
+                if (idx < index) fill.style.width = '100%';
+                else fill.style.width = '0%';
+            });
+
+            slideCounter.textContent = `${index + 1} / ${activeSlides.length}`;
+
+            // Háttér frissítése
+            slideBg.setAttribute('style', slide.bgStyle);
+            slideBg.innerHTML = slide.shapes;
+
+            // Tartalom renderelése
+            slideContent.innerHTML = slide.render();
+            slideContent.scrollTop = 0;
+
+            // Lépcsőzetes animációk időzítése (szüneteltetés-kompatibilis)
+            const revealEls = Array.from(slideContent.querySelectorAll('.reveal-item, .reveal-hero'));
+            const hasHero = revealEls.some(el => el.classList.contains('reveal-hero'));
+
+            revealEls.forEach((el, idx) => {
+                const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+                const triggerConfetti = Boolean(
+                    slide.confetti && (el.classList.contains('reveal-hero') || (!hasHero && idx === 0))
+                );
+                pendingReveals.push({
+                    el,
+                    remaining: delay,
+                    timerId: null,
+                    startedAt: 0,
+                    done: false,
+                    triggerConfetti,
+                    confettiType: slide.confetti
+                });
+            });
+
+            if (isPaused) {
+                // Szüneteltetve lapozva jelenítsük meg egyből az elemeket, ne maradjon üres a dia
+                pendingReveals.forEach(task => {
+                    task.done = true;
+                    task.el.classList.add('active');
+                    animateCounters(task.el);
+                });
+            } else {
+                resumePendingReveals();
+            }
+
+            // Ha a záró dián vagyunk, kössük be a gombokat
+            if (slide.id === 'summary') {
+                bindSummaryActions();
+            }
+        }
+
+        // Záró kártya interakciók (4 neon téma, másolás, újranézés, új játékos)
+        function bindSummaryActions() {
+            const card = document.getElementById('share-summary-card');
+            const themeBtns = slideContent.querySelectorAll('button[data-card-theme]');
+            const themes = {
+                green: { bg: '#1DB954', text: '#000000', dark: false },
+                pink: { bg: '#FF2E93', text: '#ffffff', dark: true },
+                yellow: { bg: '#FFE600', text: '#000000', dark: false },
+                purple: { bg: '#6C3CE9', text: '#ffffff', dark: true }
+            };
+
+            themeBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const key = btn.getAttribute('data-card-theme');
+                    const t = themes[key];
+                    if (card && t) {
+                        card.style.backgroundColor = t.bg;
+                        card.style.color = t.text;
+                        card.querySelectorAll('.border-black\\/15, .border-white\\/20').forEach(el => {
+                            el.classList.toggle('border-white/20', t.dark);
+                            el.classList.toggle('border-black/15', !t.dark);
+                        });
+                        card.querySelectorAll('.bg-black\\/10, .bg-black\\/25').forEach(el => {
+                            el.classList.toggle('bg-black/25', t.dark);
+                            el.classList.toggle('bg-black/10', !t.dark);
+                        });
+                    }
+                    themeBtns.forEach(b => {
+                        b.classList.remove('border-white', 'scale-110');
+                        b.classList.add('border-white/40');
+                    });
+                    btn.classList.remove('border-white/40');
+                    btn.classList.add('border-white', 'scale-110');
+                });
+            });
+
+            const btnCopy = document.getElementById('btn-copy-summary');
+            if (btnCopy) {
+                btnCopy.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const p = activePlayer;
+                    const personalHeader = p
+                        ? `👤 ${p.name} (#${p.rank}): ${p.matches} meccs | ${p.goals} gól | ${p.assists} gólpassz | ${p.points} pont | ${p.winPct}% győzelem\n\n`
+                        : '';
+                    const summaryText = `⚽ KEDDI FOCI — ÉVES ÖSSZEFOGLALÓ ⚽\n` +
+                        personalHeader +
+                        `🔥 39 meccs | 1082 gól | 751 gólpassz | 1833 kanadai pont | 29% átlagos részvétel\n` +
+                        `👑 MVP & Igásló: Zorkóczy Tomi (250 kp, 33 meccs)\n` +
+                        `⚽ Passz-allergiás Gólgép: Zorkóczy Pepe (182 gól)\n` +
+                        `🎯 Gólpasszkirály: Péter Ati (110 gólpassz)\n` +
+                        `🏆 Nyerőgépek: Dauner Kristóf & Kiácz Misi (68%)\n` +
+                        `🐶 Legnagyobb Kutyaütő: Katona Dani (13%, 1/8) — de a mi emberünk!\n` +
+                        `#KeddiFociÉvzáró`;
+
+                    let copied = false;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        try {
+                            await navigator.clipboard.writeText(summaryText);
+                            copied = true;
+                        } catch (err) {
+                            copied = false;
+                        }
+                    }
+
+                    if (!copied) {
+                        const ta = document.createElement('textarea');
+                        ta.value = summaryText;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try {
+                            copied = document.execCommand('copy');
+                        } catch (err) {
+                            copied = false;
+                        }
+                        document.body.removeChild(ta);
+                    }
+
+                    showToast(copied ? '✓ Összefoglaló vágólapra másolva!' : 'Nem sikerült a másolás.');
+                });
+            }
+
+            const btnRestart = document.getElementById('btn-restart');
+            if (btnRestart) {
+                btnRestart.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    isPaused = false;
+                    storyFinished = false;
+                    pauseIcon.textContent = '❚❚';
+                    audioManager.resumeAudio();
+                    showSlide(0);
+                });
+            }
+
+            const btnNewPlayer = document.getElementById('btn-new-player');
+            if (btnNewPlayer) {
+                btnNewPlayer.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    returnToStartScreen();
+                });
+            }
+        }
+
+        // Animációs ciklus a felső progress barokhoz
+        function progressLoop(now) {
+            if (!isPaused && activeSlides.length > 0) {
+                const slide = activeSlides[currentIndex];
+                const totalElapsed = elapsedBeforePause + (now - slideStartTime);
+                const pct = Math.min((totalElapsed / slide.duration) * 100, 100);
+                const fill = document.getElementById(`prog-${currentIndex}`);
+                if (fill) fill.style.width = `${pct}%`;
+
+                if (totalElapsed >= slide.duration) {
+                    if (currentIndex < activeSlides.length - 1) {
+                        showSlide(currentIndex + 1);
+                    } else {
+                        isPaused = true;
+                        storyFinished = true;
+                        pauseIcon.textContent = '▶';
+                    }
+                }
+            }
+            rafId = requestAnimationFrame(progressLoop);
+        }
+
+        // Sztori indítása
+        function startStory(usePersonalPlayer) {
+            closePlayerDropdown();
+            activePlayer = usePersonalPlayer ? selectedPlayer : null;
+            activeSlides = buildSlides(activePlayer);
+            buildProgressBars();
+
+            if (activePlayer) {
+                headerPlayerBadge.textContent = `${activePlayer.name} • #${activePlayer.rank}`;
+                headerPlayerBadge.classList.remove('hidden');
+            } else {
+                headerPlayerBadge.classList.add('hidden');
+            }
+
+            startScreen.classList.add('opacity-0', 'pointer-events-none');
+            storyHeader.classList.remove('hidden');
+            slideContent.classList.remove('hidden');
+            storyFooter.classList.remove('hidden');
+
+            isPaused = false;
+            storyFinished = false;
+            pauseIcon.textContent = '❚❚';
+            audioManager.startStoryAudio();
+            showSlide(0);
+
+            if (!rafId) rafId = requestAnimationFrame(progressLoop);
+        }
+
+        // Visszatérés a kezdőképernyőre
+        function returnToStartScreen() {
+            isPaused = true;
+            storyFinished = false;
+            clearPendingReveals();
+            audioManager.stopAll();
+
+            startScreen.classList.remove('opacity-0', 'pointer-events-none');
+            storyHeader.classList.add('hidden');
+            slideContent.classList.add('hidden');
+            storyFooter.classList.add('hidden');
+        }
+
+        // Szünet / Folytatás (a zenét és a késleltetett animációkat is megállítja/folytatja)
+        function togglePause() {
+            if (storyFinished) {
+                isPaused = false;
+                storyFinished = false;
+                pauseIcon.textContent = '❚❚';
+                audioManager.resumeAudio();
+                showSlide(0);
+                return;
+            }
+            if (isPaused) {
+                isPaused = false;
+                slideStartTime = performance.now();
+                pauseIcon.textContent = '❚❚';
+                resumePendingReveals();
+                audioManager.resumeAudio();
+            } else {
+                isPaused = true;
+                elapsedBeforePause += (performance.now() - slideStartTime);
+                pauseIcon.textContent = '▶';
+                pausePendingReveals();
+                audioManager.pauseAudio();
+            }
+        }
+
+        // Gomb eseménykezelők
+        btnStartPersonal.addEventListener('click', () => {
+            if (selectedPlayer) startStory(true);
+        });
+
+        btnStartTeam.addEventListener('click', () => {
+            startStory(false);
+        });
+
+        document.getElementById('btn-back-home').addEventListener('click', (e) => {
+            e.stopPropagation();
+            returnToStartScreen();
+        });
+
+        document.getElementById('btn-footer-player').addEventListener('click', (e) => {
+            e.stopPropagation();
+            returnToStartScreen();
+        });
+
+        btnPause.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePause();
+        });
+
+        btnMusic.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOn = audioManager.toggleMute();
+            showToast(isOn ? '🔊 Zene bekapcsolva' : '🔇 Zene elnémítva');
+        });
+
+        // Lapozás kattintással (az interaktív gombokat nem blokkolva)
+        slideContent.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, label, [data-no-tap]')) return;
+            const rect = slideContent.getBoundingClientRect();
+            const relX = (e.clientX - rect.left) / rect.width;
+            if (relX < 0.33) {
+                if (currentIndex > 0) showSlide(currentIndex - 1);
+                else showSlide(0);
+            } else {
+                if (currentIndex < activeSlides.length - 1) showSlide(currentIndex + 1);
+            }
+        });
+
+        // Billentyűzet támogatás (nyilak + szóköz)
+        document.addEventListener('keydown', (e) => {
+            if (!startScreen.classList.contains('pointer-events-none')) return;
+            if (e.key === 'ArrowRight') {
+                if (currentIndex < activeSlides.length - 1) showSlide(currentIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentIndex > 0) showSlide(currentIndex - 1);
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+    </script>
+</body>
+</html>
